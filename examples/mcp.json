@@ -1,0 +1,26 @@
+{
+  "name": "@ipayx/mcp-fx-audit",
+  "displayName": "iPayX FX Audit",
+  "description": "Audit FX fees, currency conversion margins and cross-border payment costs in real time. By iPayX Protocol.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "homepage": "https://www.ipayx.ai",
+  "repository": "https://github.com/ipayx/mcp-fx-audit",
+  "transport": "stdio",
+  "runtime": "node",
+  "command": "ipayx-mcp-fx",
+  "args": [],
+  "env": {
+    "IPAYX_API_KEY": {
+      "description": "Your iPayX API key (https://www.ipayx.ai)",
+      "required": true
+    }
+  },
+  "categories": ["finance", "developer-tools"],
+  "keywords": ["fx", "audit", "payments", "finance", "ipayx", "currency"],
+  "tools": [
+    { "name": "audit_fx_fee", "description": "Compute the hidden FX fee for a given conversion" },
+    { "name": "compare_providers", "description": "Compare live FX rates across providers" },
+    { "name": "score_invoice", "description": "Score an invoice's FX fairness" }
+  ]
+}
