@@ -24,18 +24,7 @@ export default {
       return { status: 'success', url: this.url, note: 'dry-run: would call mcp-publisher publish' };
     }
 
-    // Build server.json payload (v0 schema)
-    const serverJson = {
-      $schema: 'https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json',
-      name: deriveOfficialName(meta),
-      description: meta.description,
-      repository: {
-        url: meta.repository,
-        source: 'github',
-      },
-      version: meta.version,
-      packages: buildPackages(meta),
-    };
+    const serverJson = buildOfficialServerJson(meta);
 
     const dir = mkdtempSync(join(tmpdir(), 'mcp-submit-'));
     const file = join(dir, 'server.json');
@@ -67,6 +56,36 @@ export default {
   },
 };
 
+export function buildOfficialServerJson(meta) {
+  const serverJson = {
+    $schema: 'https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json',
+    name: deriveOfficialName(meta),
+    description: meta.description,
+    title: meta.displayName,
+    repository: {
+      url: meta.repository,
+      source: 'github',
+    },
+    version: meta.version,
+  };
+
+  if (meta.homepage) {
+    serverJson.websiteUrl = meta.homepage;
+  }
+
+  const packages = buildPackages(meta);
+  if (packages.length > 0) {
+    serverJson.packages = packages;
+  }
+
+  const remotes = buildRemotes(meta);
+  if (remotes.length > 0) {
+    serverJson.remotes = remotes;
+  }
+
+  return serverJson;
+}
+
 function deriveOfficialName(meta) {
   // Official registry uses reverse-DNS namespaces.
   // io.github.<owner>/<repo> for GitHub-namespaced servers.
@@ -83,7 +102,7 @@ function buildPackages(meta) {
       registryType: 'npm',
       identifier: meta.npmPackage,
       version: meta.version,
-      transport: { type: meta.transport },
+      transport: { type: toOfficialTransport(meta.transport) },
     });
   }
   if (meta.dockerImage) {
@@ -91,8 +110,43 @@ function buildPackages(meta) {
       registryType: 'oci',
       identifier: meta.dockerImage,
       version: meta.version,
-      transport: { type: meta.transport },
+      transport: { type: toOfficialTransport(meta.transport) },
     });
   }
   return pkgs;
+}
+
+function buildRemotes(meta) {
+  if (!meta.remoteUrl) {
+    return [];
+  }
+
+  const type = toRemoteTransport(meta.transport);
+  if (!type) {
+    return [];
+  }
+
+  const remote = {
+    type,
+    url: meta.remoteUrl,
+  };
+
+  if (Array.isArray(meta.remoteHeaders) && meta.remoteHeaders.length > 0) {
+    remote.headers = meta.remoteHeaders;
+  }
+
+  return [remote];
+}
+
+function toOfficialTransport(transport) {
+  if (transport === 'http') return 'streamable-http';
+  return transport;
+}
+
+function toRemoteTransport(transport) {
+  const normalized = toOfficialTransport(transport);
+  if (normalized === 'streamable-http' || normalized === 'sse') {
+    return normalized;
+  }
+  return null;
 }
