@@ -77,3 +77,26 @@ test('buildOfficialServerJson keeps packages for local transports', () => {
   ]);
   assert.equal(serverJson.remotes, undefined);
 });
+
+test('buildOfficialServerJson keeps remote-transport packages without a remote URL', () => {
+  const serverJson = buildOfficialServerJson({
+    name: '@example/http-server',
+    description: 'Package-distributed HTTP MCP server.',
+    version: '1.0.0',
+    repository: 'https://github.com/example/http-server',
+    repositoryOwner: 'example',
+    repositoryName: 'http-server',
+    transport: 'streamable-http',
+    npmPackage: '@example/http-server',
+  });
+
+  assert.deepEqual(serverJson.packages, [
+    {
+      registryType: 'npm',
+      identifier: '@example/http-server',
+      version: '1.0.0',
+      transport: { type: 'streamable-http' },
+    },
+  ]);
+  assert.equal(serverJson.remotes, undefined);
+});

@@ -101,7 +101,7 @@ function deriveOfficialName(meta) {
 }
 
 function buildPackages(meta) {
-  if (toRemoteTransport(meta.transport)) {
+  if (meta.remoteUrl && toRemoteTransport(meta.transport)) {
     return [];
   }
 
