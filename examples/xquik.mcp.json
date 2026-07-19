@@ -1,8 +1,8 @@
 {
   "name": "com.xquik/mcp",
   "displayName": "Xquik MCP Server",
-  "description": "X data platform with REST, webhooks, monitoring, giveaway draws, and MCP tools.",
-  "version": "2.4.8",
+  "description": "126 REST operations, 118 MCP operations through 2 tools. OAuth 2.1. Not affiliated with X Corp.",
+  "version": "2.5.4",
   "license": "MIT",
   "homepage": "https://docs.xquik.com/mcp/overview",
   "repository": "https://github.com/Xquik-dev/x-twitter-scraper",
@@ -10,8 +10,8 @@
   "remoteUrl": "https://xquik.com/mcp",
   "remoteHeaders": [
     {
-      "name": "Authorization",
-      "value": "Bearer {XQUIK_API_KEY}",
+      "name": "x-api-key",
+      "value": "{XQUIK_API_KEY}",
       "description": "Xquik API key from https://dashboard.xquik.com/en/account",
       "isRequired": true,
       "isSecret": true,

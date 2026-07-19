@@ -87,6 +87,11 @@ export function buildOfficialServerJson(meta) {
 }
 
 function deriveOfficialName(meta) {
+  const namespace = meta.name?.split('/', 1)[0];
+  if (namespace?.includes('.')) {
+    return meta.name;
+  }
+
   // Official registry uses reverse-DNS namespaces.
   // io.github.<owner>/<repo> for GitHub-namespaced servers.
   if (meta.repositoryOwner && meta.repositoryName) {
@@ -96,6 +101,10 @@ function deriveOfficialName(meta) {
 }
 
 function buildPackages(meta) {
+  if (toRemoteTransport(meta.transport)) {
+    return [];
+  }
+
   const pkgs = [];
   if (meta.npmPackage) {
     pkgs.push({

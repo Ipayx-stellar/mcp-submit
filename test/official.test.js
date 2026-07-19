@@ -7,18 +7,19 @@ test('buildOfficialServerJson emits hosted remotes with headers', () => {
   const serverJson = buildOfficialServerJson({
     name: 'com.xquik/mcp',
     displayName: 'Xquik MCP Server',
-    description: 'X data platform with REST, webhooks, monitoring, and MCP tools.',
-    version: '2.4.8',
+    description: '126 REST operations, 118 MCP operations through 2 tools.',
+    version: '2.5.4',
     repository: 'https://github.com/Xquik-dev/x-twitter-scraper',
     repositoryOwner: 'Xquik-dev',
     repositoryName: 'x-twitter-scraper',
     homepage: 'https://docs.xquik.com/mcp/overview',
     transport: 'streamable-http',
+    npmPackage: '@xquik/mcp',
     remoteUrl: 'https://xquik.com/mcp',
     remoteHeaders: [
       {
-        name: 'Authorization',
-        value: 'Bearer {XQUIK_API_KEY}',
+        name: 'x-api-key',
+        value: '{XQUIK_API_KEY}',
         isSecret: true,
         variables: {
           XQUIK_API_KEY: {
@@ -30,7 +31,7 @@ test('buildOfficialServerJson emits hosted remotes with headers', () => {
     ],
   });
 
-  assert.equal(serverJson.name, 'io.github.xquik-dev/x-twitter-scraper');
+  assert.equal(serverJson.name, 'com.xquik/mcp');
   assert.equal(serverJson.websiteUrl, 'https://docs.xquik.com/mcp/overview');
   assert.equal(serverJson.packages, undefined);
   assert.deepEqual(serverJson.remotes, [
@@ -39,8 +40,8 @@ test('buildOfficialServerJson emits hosted remotes with headers', () => {
       url: 'https://xquik.com/mcp',
       headers: [
         {
-          name: 'Authorization',
-          value: 'Bearer {XQUIK_API_KEY}',
+          name: 'x-api-key',
+          value: '{XQUIK_API_KEY}',
           isSecret: true,
           variables: {
             XQUIK_API_KEY: {
@@ -52,4 +53,27 @@ test('buildOfficialServerJson emits hosted remotes with headers', () => {
       ],
     },
   ]);
+});
+
+test('buildOfficialServerJson keeps packages for local transports', () => {
+  const serverJson = buildOfficialServerJson({
+    name: '@example/local-server',
+    description: 'Local MCP server.',
+    version: '1.0.0',
+    repository: 'https://github.com/example/local-server',
+    repositoryOwner: 'example',
+    repositoryName: 'local-server',
+    transport: 'stdio',
+    npmPackage: '@example/local-server',
+  });
+
+  assert.deepEqual(serverJson.packages, [
+    {
+      registryType: 'npm',
+      identifier: '@example/local-server',
+      version: '1.0.0',
+      transport: { type: 'stdio' },
+    },
+  ]);
+  assert.equal(serverJson.remotes, undefined);
 });
