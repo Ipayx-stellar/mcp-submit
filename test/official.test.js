@@ -100,3 +100,18 @@ test('buildOfficialServerJson keeps remote-transport packages without a remote U
   ]);
   assert.equal(serverJson.remotes, undefined);
 });
+
+test('buildOfficialServerJson derives names for dotted npm scopes', () => {
+  const serverJson = buildOfficialServerJson({
+    name: '@acme.com/mcp',
+    description: 'Scoped MCP server.',
+    version: '1.0.0',
+    repository: 'https://github.com/acme/mcp',
+    repositoryOwner: 'acme',
+    repositoryName: 'mcp',
+    transport: 'stdio',
+    npmPackage: '@acme.com/mcp',
+  });
+
+  assert.equal(serverJson.name, 'io.github.acme/mcp');
+});

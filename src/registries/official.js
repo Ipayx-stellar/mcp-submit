@@ -88,7 +88,7 @@ export function buildOfficialServerJson(meta) {
 
 function deriveOfficialName(meta) {
   const namespace = meta.name?.split('/', 1)[0];
-  if (namespace?.includes('.')) {
+  if (!meta.name?.startsWith('@') && namespace?.includes('.')) {
     return meta.name;
   }
 
