@@ -58,7 +58,7 @@ export function loadMetadata(cwd = process.cwd()) {
     repositoryName: parseRepoName(repoUrl),
 
     // MCP-specific
-    transport: mcp.transport ?? 'stdio', // 'stdio' | 'http' | 'sse'
+    transport: normalizeTransport(mcp.transport ?? 'stdio'),
     runtime: mcp.runtime ?? detectRuntime(pkg),
     command: mcp.command ?? (pkg.bin ? Object.keys(pkg.bin)[0] : null),
     args: mcp.args ?? [],
@@ -75,6 +75,7 @@ export function loadMetadata(cwd = process.cwd()) {
     npmPackage: pkg.name?.startsWith('@') || /^[a-z]/.test(pkg.name ?? '') ? pkg.name : null,
     dockerImage: mcp.dockerImage ?? null,
     remoteUrl: mcp.remoteUrl ?? null,
+    remoteHeaders: Array.isArray(mcp.remoteHeaders) ? mcp.remoteHeaders : [],
   };
 
   return merged;
@@ -96,7 +97,10 @@ export function validateMetadata(meta) {
   if (meta.repository && !/^https?:\/\//.test(meta.repository)) {
     issues.push({ field: 'repository', message: 'must be a full https URL' });
   }
-  if (meta.transport && !['stdio', 'http', 'sse', 'websocket'].includes(meta.transport)) {
+  if (
+    meta.transport &&
+    !['stdio', 'http', 'streamable-http', 'sse', 'websocket'].includes(meta.transport)
+  ) {
     issues.push({ field: 'transport', message: `unknown transport: ${meta.transport}` });
   }
   return issues;
@@ -131,6 +135,11 @@ function detectRuntime(pkg) {
   if (pkg?.engines?.node) return 'node';
   if (pkg?.dependencies?.python) return 'python';
   return 'node';
+}
+
+function normalizeTransport(transport) {
+  if (transport === 'http') return 'streamable-http';
+  return transport;
 }
 
 function prettify(name) {

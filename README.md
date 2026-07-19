@@ -102,6 +102,8 @@ mcp-submit all                      # publish + submit everywhere
 
 A full example lives in [`examples/mcp.json`](examples/mcp.json).
 
+For hosted MCP servers, set `transport` to `streamable-http`, add `remoteUrl`, and include any required `remoteHeaders`. See [`examples/xquik.mcp.json`](examples/xquik.mcp.json) for a hosted server example that uses bearer-token headers.
+
 ## 🤖 GitHub Action (recommended)
 
 Add the workflow in [`.github/workflows/publish.yml`](.github/workflows/publish.yml). On every git tag `v*`, your server is `npm publish`ed and propagated to every registry — fully automated.
